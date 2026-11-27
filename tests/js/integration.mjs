@@ -31,14 +31,17 @@ function hand(pose, ox = 0.5, oy = 0.8, pinch = false) {
     if (ext[f]) P(tip, bx, by - 0.11);
     else P(tip, bx, by + 0);
   });
-  P(4, -0.1, -0.05);
+  // A real fist has the thumb across the knuckles; other poses keep it out to the side.
+  if (pose === "FIST") P(4, -0.01, -0.115);
+  else P(4, -0.1, -0.05);
   if (pinch) {
     const t2 = lm[8];
     lm[4] = { x: t2.x + 0.01, y: t2.y, z: 0 };
   }
   return lm;
 }
-let t = 1e3;
+let t = 1e3, last = { x: 0.5, y: 0.8 };
+const idle = (ms) => run("POINT", Math.ceil(ms / 33), { x: last.x, y: last.y });
 const eng = new GestureEngine();
 const seen = [];
 async function run(pose, frames, { dx = 0, dy = 0, pinch = false, x = 0.5, y = 0.8, absent = false } = {}) {
@@ -55,7 +58,8 @@ async function run(pose, frames, { dx = 0, dy = 0, pinch = false, x = 0.5, y = 0
     }
     eng.setContext(ctrl.context());
   }
-  return { x: cx, y: cy };
+  last = { x: cx, y: cy };
+  return last;
 }
 const count = (type) => seen.filter((e) => e === type).length;
 const wordText = () => {
@@ -87,13 +91,13 @@ assert.ok(ctrl.sel.s > 0 || ctrl.sel.p > 0, "sentence selection advanced");
 assert.ok($("doc").querySelector(".sent.sel"), "a sentence is highlighted");
 ok("browse by sentence highlights and moves");
 await run("POINT", 40);
-t += 1200;
+await idle(1200);
 await run("PEACE", 20);
 assert.equal(ctrl.mode, "paragraph");
 assert.ok($("doc").querySelector(".para.sel"), "paragraph highlighted");
 ok("browse by paragraph highlights a paragraph");
 await run("POINT", 12);
-t += 1200;
+await idle(1200);
 await run("PEACE", 20);
 assert.equal(ctrl.mode, "word");
 ok("mode cycle wraps back to word");
@@ -102,7 +106,7 @@ target.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
 assert.equal(wordText(), "important");
 ok("mouse click selects a word");
 await run("POINT", 12);
-t += 1e3;
+await idle(1e3);
 const before = ctrl.getText();
 await run("POINT", 3, { pinch: true });
 assert.ok(ctrl.panel && ctrl.panel.type === "word", "panel opened");
@@ -119,8 +123,8 @@ await run("POINT", 20, { dx: 0.2, x: 0.4, y: 0.8 });
 assert.ok(ctrl.panel.index >= 1, "moving right advances to the next suggestion (index " + ctrl.panel.index + ")");
 const chosen = ctrl.panel.items[ctrl.panel.index];
 ok("moving the hand cycles suggestions -> " + chosen);
-await run("POINT", 10);
-t += 1e3;
+await run("POINT", 10, { x: last.x, y: last.y });
+await idle(1e3);
 await run("POINT", 8, { pinch: true });
 assert.equal(count("confirm"), 0, "a short pinch does not confirm");
 await run("POINT", 25, { pinch: true });
@@ -131,7 +135,7 @@ assert.ok(!ctrl.getText().startsWith(before.slice(0, 0) + "zzz"));
 assert.notEqual(ctrl.getText(), before);
 ok(`hold-pinch replaces "important" with "${chosen}" in the document`);
 await run("POINT", 6);
-t += 1700;
+await idle(1700);
 await run("FIST", 12);
 assert.equal(count("undo"), 0, "fist must be held");
 await run("FIST", 20);

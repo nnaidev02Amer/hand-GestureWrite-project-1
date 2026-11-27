@@ -1,0 +1,7 @@
+# Keep bundled third-party runtime and model files byte for byte.
+static/vendor/** -text
+static/models/** -text
+*.task binary
+*.wasm binary
+# The Windows launcher needs CRLF line endings.
+*.bat text eol=crlf

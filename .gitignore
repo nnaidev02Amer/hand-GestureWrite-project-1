@@ -1,0 +1,38 @@
+# Python environments and caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Node
+node_modules/
+tests/js/package-lock.json
+tests/browser/package-lock.json
+*.tgz
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Recorded hand data and exported documents (personal)
+gesturewrite-recording-*.json
+recordings/
+*_edited.txt
+
+# Operating system and editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# static/vendor and static/models are required to run the app and are committed on purpose.

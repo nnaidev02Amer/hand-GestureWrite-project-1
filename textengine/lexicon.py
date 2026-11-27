@@ -335,7 +335,7 @@ FORMAL = [
     (r"\ba lot of\b", "numerous"), (r"\blots of\b", "numerous"),
     (r"\b(is|was|are|were|feels?|seems?|looks?) (?:kind|sort) of\b", r"\1 somewhat"),
     (r"\bpretty much\b", "largely"),
-    (r"\breally\b", "highly"), (r"\bvery\b", "highly"),
+    (r"\breally\b", "truly"), (r"\bvery\b", "particularly"),
     (r"^honestly,\s*", ""), (r"^of course,\s*", "Naturally, "), (r"^nobody\b", "No one"),
     (r"^but\b", "However,"), (r"^so\b", "Therefore,"), (r",\s*but\b", "; however,"),
     (r",\s*so\b(?! that)", ", and therefore"), (r"\bwant to\b", "wish to"),

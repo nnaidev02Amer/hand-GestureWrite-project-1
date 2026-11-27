@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- dev/creator=tubakhxn -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GestureWrite - Gesture Text Editor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>Gesture<b>Write</b></span></div>
+    <div class="seg" id="modeSeg" role="group" aria-label="Selection mode">
+      <button data-mode="word">Word</button>
+      <button data-mode="sentence">Sentence</button>
+      <button data-mode="paragraph">Paragraph</button>
+    </div>
+    <button id="btnSettings" class="settingsBtn" title="Calibration and settings">Settings</button>
+  </header>
+
+  <section class="editor" aria-label="Editor">
+    <header class="heading">
+      <h1 id="title">BROWSE BY WORD</h1>
+      <p id="subtitle"></p>
+    </header>
+    <div class="stage" id="stage">
+      <article id="doc" class="doc" aria-live="polite"></article>
+      <div id="overlay" class="overlay"></div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Hand tracking">
+    <section class="card camCard">
+      <div class="camBox" id="camBox">
+        <video id="video" playsinline muted></video>
+        <canvas id="fx"></canvas>
+        <div class="camMsg" id="camMsg"><span id="camText">Requesting camera...</span><button id="camRetry" hidden>Retry camera</button></div>
+      </div>
+      <div class="hud">
+        <span class="chip" id="gChip"><i></i><b id="gName">STARTING</b></span>
+        <span class="conf" id="conf"></span>
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <span class="fps" id="fps"></span>
+      </div>
+    </section>
+    <pre class="card diag" id="diag" hidden></pre>
+    <section class="card guide">
+      <h2>Gestures</h2>
+      <ul class="legend"></ul>
+    </section>
+  </aside>
+
+  <footer class="tools">
+    <select id="docSelect" aria-label="Sample document"></select>
+    <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
+    <button id="btnReset" title="Restore the loaded text">Reset</button>
+    <button id="btnPaste" title="Paste or open your own text">Paste text</button>
+    <button id="btnSave" title="Download the edited text">Save</button>
+    <span id="status" class="status" data-kind="info" role="status"></span>
+  </footer>
+</main>
+
+<dialog id="pasteDlg">
+  <form method="dialog" id="pasteForm">
+    <h2>Use your own text</h2>
+    <p>Separate paragraphs with a blank line.</p>
+    <textarea id="pasteText" rows="10" spellcheck="false" placeholder="Paste text here..."></textarea>
+    <div class="dlgBtns">
+      <label class="fileBtn">Open .txt file<input type="file" id="fileInput" accept=".txt,.md,text/plain" hidden></label>
+      <span class="spacer"></span>
+      <button value="cancel" id="pasteCancel">Cancel</button>
+      <button value="ok" id="pasteOk" class="primary">Use this text</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="setDlg" class="settings" aria-labelledby="setTitle">
+  <h2 id="setTitle">Settings</h2>
+  <p>Gestures do not edit the document while this window is open.</p>
+  <section>
+    <h3>Hand calibration</h3>
+    <p id="calInfo"></p>
+    <progress id="calProgress" max="1" value="0" hidden></progress>
+    <p id="calStatus" role="status"></p>
+    <div class="dlgBtns">
+      <button type="button" id="calStart" class="primary">Calibrate</button>
+      <button type="button" id="calReset">Restore defaults</button>
+    </div>
+  </section>
+  <section>
+    <h3>Sensitivity</h3>
+    <label class="row">Pointer speed <input type="range" id="sens" min="0.5" max="2" step="0.1"><output id="sensVal"></output></label>
+    <label class="row">Hold duration <input type="range" id="hold" min="0.7" max="2" step="0.1"><output id="holdVal"></output></label>
+  </section>
+  <section>
+    <h3>Gestures</h3>
+    <div id="mapping"></div>
+    <label class="check"><input type="checkbox" id="optPinch"> Pinch opens and applies options</label>
+    <label class="check"><input type="checkbox" id="optFistClose"> With options open, a fist only closes them</label>
+  </section>
+  <section>
+    <h3>Editor</h3>
+    <label class="check"><input type="checkbox" id="optRemember"> Remember my document and undo history in this browser</label>
+    <label class="check"><input type="checkbox" id="optDiag"> Show tracking diagnostics</label>
+  </section>
+  <section>
+    <h3>Accuracy test data</h3>
+    <p>Records hand landmark numbers only (no pictures or video) while you follow prompts for about 3 minutes, then saves a file on this computer.</p>
+    <label class="row">Conditions <input type="text" id="recNote" placeholder="e.g. dim light, 60 cm" maxlength="200"></label>
+    <p id="recStatus" role="status"></p>
+    <div class="dlgBtns"><button type="button" id="recStart">Record test data</button></div>
+  </section>
+  <details>
+    <summary>How to make each gesture</summary>
+    <ul>
+      <li><b>Point:</b> index finger straight, others curled.</li>
+      <li><b>Pinch:</b> touch thumb and index tips. Release, then pinch and hold to apply.</li>
+      <li><b>Two fingers:</b> index and middle up.</li>
+      <li><b>Open palm:</b> all four fingers straight.</li>
+      <li><b>Fist:</b> thumb resting across the curled fingers.</li>
+      <li><b>Thumbs up:</b> thumb raised above the curled fingers.</li>
+      <li>After your hand leaves the view, open it before a fist or pinch counts again.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Camera and tracking problems</summary>
+    <ul>
+      <li>Blocked: click the camera icon in the address bar, allow access, press Retry.</li>
+      <li>In use: close Teams, Zoom, Camera, OBS and other tabs of this page.</li>
+      <li>Windows: Settings, Privacy and security, Camera: allow desktop apps.</li>
+      <li>TOO DARK: light your face and hand from the front.</li>
+      <li>MOVE CLOSER / BACK: keep about 40 to 70 cm from the camera.</li>
+      <li>Mouse and keyboard always work: arrows, Tab or 1 2 3, Home, End, Enter, Esc, Ctrl+Z, Ctrl+Y.</li>
+    </ul>
+  </details>
+  <div class="dlgBtns"><span class="spacer"></span><button type="button" id="setClose">Close</button></div>
+</dialog>
+
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

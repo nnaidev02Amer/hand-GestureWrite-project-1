@@ -149,14 +149,22 @@ def split_sentences(text):
 
 
 def _apply(text, rules):
+    # Rules are written with straight apostrophes; curly ones (from word processors) are
+    # converted for matching and restored afterwards.
+    curly = "’" in text
+    if curly:
+        text = text.replace("’", "'")
     for pat, rep in rules:
         def sub(m, rep=rep):
             out = m.expand(rep)
+            letters = [c for c in m.group(0) if c.isalpha()]
+            if len(letters) > 1 and all(c.isupper() for c in letters):
+                return out.upper()
             if out and m.group(0)[:1].isupper():
                 out = out[0].upper() + out[1:]
             return out
         text = re.sub(pat, sub, text, flags=re.I)
-    return text
+    return text.replace("'", "’") if curly else text
 
 
 def _tidy(s):
@@ -333,7 +341,10 @@ def _expand(sents):
             s = trans[t % len(trans)] + _lower_first(s)
             t += 1
         out.append(s)
-    kws = _keywords(sents, 3)
+    # Add the summary sentence once only.
+    if any(s.startswith("Taken together,") for s in sents):
+        return out
+    kws = [k for k in _keywords(sents, 5) if k not in ("addition", "moreover", "beyond")][:3]
     if len(kws) >= 2:
         listed = ", ".join(kws[:-1]) + " and " + kws[-1]
         out.append("Taken together, these points center on %s." % listed)

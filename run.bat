@@ -5,6 +5,8 @@ cd /d "%~dp0"
 title Gesture Text Editor
 
 set "PY="
+if exist "venv\Scripts\python.exe" set "PY=venv\Scripts\python.exe"
+if defined PY goto havepy
 where py >nul 2>nul
 if not errorlevel 1 set "PY=py -3"
 if defined PY goto havepy

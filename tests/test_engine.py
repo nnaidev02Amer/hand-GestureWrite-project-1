@@ -92,6 +92,32 @@ class ParagraphTests(unittest.TestCase):
             te.transform_paragraph("Hello there.", "nope")
 
 
+class PredictabilityTests(unittest.TestCase):
+    def test_curly_apostrophes_are_rewritten_and_kept_curly(self):
+        r = te.rewrite_sentence("I can’t go there.", "formal")
+        self.assertEqual(r["text"], "I cannot go there.")
+        r = te.rewrite_sentence("We are sure it is not late.", "friendly")
+        self.assertNotIn("’", r["text"])
+        r = te.rewrite_sentence("It’s fine and we do not mind.", "friendly")
+        self.assertNotIn("'", r["text"])
+
+    def test_capitals_are_preserved(self):
+        self.assertEqual(te.rewrite_sentence("I CAN'T GO.", "formal")["text"], "I CANNOT GO.")
+        self.assertEqual(te.rewrite_sentence("DON'T STOP.", "formal")["text"], "DO NOT STOP.")
+
+    def test_expanding_twice_does_not_stack_summaries(self):
+        p = "A model is only as good as its data. Teams spend a lot of time checking their datasets."
+        once = te.transform_paragraph(p, "expand")["text"]
+        twice = te.transform_paragraph(once, "expand")
+        self.assertLessEqual(twice["text"].count("Taken together"), 1)
+        long = te.transform_paragraph(te.transform_paragraph(DOCUMENTS[0]["paragraphs"][1], "expand")["text"], "expand")
+        self.assertEqual(long["text"].count("Taken together"), 1)
+
+    def test_summary_ignores_added_transition_words(self):
+        p = "Teams check data. Teams check labels. In addition, teams check results."
+        self.assertNotIn("center on addition", te.transform_paragraph(p, "expand")["text"])
+
+
 class SplitTests(unittest.TestCase):
     def test_abbreviations(self):
         self.assertEqual(len(te.split_sentences("Use tools, e.g. a pen. Then write.")), 2)
