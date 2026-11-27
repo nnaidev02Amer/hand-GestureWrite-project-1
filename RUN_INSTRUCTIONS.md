@@ -32,7 +32,7 @@ No Python MediaPipe or OpenCV is needed: hand tracking runs in the browser.
 ## Fresh installation
 
 ```powershell
-git clone https://github.com/Surya413413/hand-GestureWrite-project-1.git
+git clone https://github.com/nnaidev02Amer/hand-GestureWrite-project-1.git
 cd hand-GestureWrite-project-1
 python -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt

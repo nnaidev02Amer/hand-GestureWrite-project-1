@@ -162,7 +162,7 @@ The MediaPipe runtime (`static/vendor/`) and hand model (`static/models/`) are i
 ## Windows installation
 
 ```powershell
-git clone https://github.com/Surya413413/hand-GestureWrite-project-1.git
+git clone https://github.com/nnaidev02Amer/hand-GestureWrite-project-1.git
 cd hand-GestureWrite-project-1
 ```
 
@@ -390,7 +390,7 @@ Headless Chrome 158 on an Intel i5-8265U with 7.9 GB RAM, simulated camera with 
 
 ## Author and credits
 
-- **This repository:** [Surya413413](https://github.com/Surya413413) – https://github.com/Surya413413/hand-GestureWrite-project-1. Phase 1–8 improvements were developed with AI assistance (Claude Code).
+- **This repository:** [nnaidev02Amer](https://github.com/nnaidev02Amer) – https://github.com/nnaidev02Amer/hand-GestureWrite-project-1. Phase 1–8 improvements were developed with AI assistance (Claude Code).
 - **Original project:** [tubakhxn/GestureWrite](https://github.com/tubakhxn/GestureWrite) by **Tuba Khan**. Its commit history and `dev/creator` file headers are preserved.
 - **Hand tracking:** Google [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker).
 
